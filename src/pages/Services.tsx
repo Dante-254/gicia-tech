@@ -50,7 +50,6 @@ export default function Services() {
                 <SpotlightCard
                   id={service.slug}
                   className="g-service-card g-service-card-large"
-                  spotlightColor="rgba(255, 122, 26, 0.2)"
                 >
                   <div className="g-service-icon">
                     <ServiceIcon name={service.icon} size={28} />

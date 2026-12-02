@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#060606" />
     <script>
       (function () {
         try {
           var saved = localStorage.getItem("gicia_darkmode");
-          if (saved === "false") {
-            document.documentElement.removeAttribute("data-theme");
-          } else {
-            document.documentElement.setAttribute("data-theme", "dark");
-          }
+          var dark = saved !== "false";
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#060606" : "#f8fafc");
         } catch (e) {}
       })();
     </script>
@@ -22,7 +22,6 @@
       content="Gicia Technologies is a Nairobi software development company building web, cloud and mobile products for businesses in Kenya and beyond."
     />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#060606" />
     <link rel="canonical" href="https://gicia-tech-silk.vercel.app/" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

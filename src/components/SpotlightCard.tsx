@@ -18,10 +18,7 @@ export type SpotlightCardProps = React.HTMLAttributes<HTMLDivElement> & {
   ambient?: boolean;
   flare?: boolean;
   grain?: number;
-  theme?: 'dark' | 'light';
 };
-
-type Palette = { surface: string; border: string; shadow: string; light: string; fill: number; edge: number };
 
 type Settings = {
   shape: SpotlightShape;
@@ -37,23 +34,13 @@ type Settings = {
   grain: number;
 };
 
-const THEMES: Record<'dark' | 'light', Palette> = {
-  dark: {
-    surface: '#111111',
-    border: 'rgba(255, 255, 255, 0.08)',
-    shadow: '0 24px 48px -24px rgba(0, 0, 0, 0.6)',
-    light: '#ffffff',
-    fill: 1,
-    edge: 1
-  },
-  light: {
-    surface: '#ffffff',
-    border: 'rgba(24, 24, 27, 0.1)',
-    shadow: '0 1px 2px rgba(24, 24, 27, 0.04), 0 18px 40px -20px rgba(24, 24, 27, 0.16)',
-    light: '#18181b',
-    fill: 0.28,
-    edge: 0.7
-  }
+const CARD_TOKENS = {
+  surface: 'var(--surface)',
+  border: 'var(--border)',
+  shadow: 'var(--shadow-elevated)',
+  light: 'var(--accent)',
+  fill: 0.55,
+  edge: 0.8
 };
 
 const SHAPES: SpotlightShape[] = ['circle', 'beam'];
@@ -94,7 +81,6 @@ const SpotlightCard = ({
   ambient = false,
   flare = true,
   grain = 0,
-  theme = 'dark',
   ...rest
 }: SpotlightCardProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -102,16 +88,15 @@ const SpotlightCard = ({
   const grainRef = useRef<HTMLSpanElement>(null);
   const edgeRef = useRef<HTMLSpanElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
-  const palette = THEMES[theme] ?? THEMES.dark;
-  const color = spotlightColor ?? palette.light;
+  const color = spotlightColor ?? CARD_TOKENS.light;
   const form = SHAPES.includes(shape) ? shape : 'circle';
   const settings: Settings = {
     shape: form,
     fill: falloff(color, softness),
     edge: falloff(color, 1),
     size: Math.max(20, spotlightSize),
-    intensity: clamp(intensity, 0, 1) * palette.fill,
-    borderGlow: clamp(borderGlow, 0, 1) * palette.edge,
+    intensity: clamp(intensity, 0, 1) * CARD_TOKENS.fill,
+    borderGlow: clamp(borderGlow, 0, 1) * CARD_TOKENS.edge,
     proximity: Math.max(0, proximity),
     smoothing: clamp(smoothing, 0, 1),
     ambient,
@@ -164,7 +149,7 @@ const SpotlightCard = ({
       }
       light.style.opacity = String(Math.min(1, state.presence * s.intensity * boost));
       edge.style.opacity = String(Math.min(1, state.presence * s.borderGlow * boost));
-      const grainy = s.grain > 0 ? gradient(s, size, state.x, state.y, '#000 0%, transparent 100%') : 'none';
+      const grainy = s.grain > 0 ? gradient(s, size, state.x, state.y, 'var(--mask-color, #000) 0%, transparent 100%') : 'none';
       if (grainy !== drawn.noise) {
         drawn.noise = grainy;
         noise.style.webkitMaskImage = grainy;
@@ -303,9 +288,9 @@ const SpotlightCard = ({
       className={`spotlight-card${className ? ` ${className}` : ''}`}
       style={
         {
-          '--spotlight-card-surface': palette.surface,
-          '--spotlight-card-border': palette.border,
-          '--spotlight-card-shadow': palette.shadow,
+          '--spotlight-card-surface': CARD_TOKENS.surface,
+          '--spotlight-card-border': CARD_TOKENS.border,
+          '--spotlight-card-shadow': CARD_TOKENS.shadow,
           ...style
         } as React.CSSProperties
       }

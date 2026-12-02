@@ -262,7 +262,7 @@ const link = (gl: WebGL2RenderingContext): Program | null => {
 };
 
 const Aurora = ({
-  colorStops = ['#5227FF', '#7cff67', '#5227FF'],
+  colorStops = ['var(--aurora-1)', 'var(--aurora-2)', 'var(--aurora-3)'],
   amplitude = 1,
   blend = 0.5,
   speed = 1,
@@ -276,7 +276,7 @@ const Aurora = ({
   mouseInteraction = true,
   intro = true,
   opacity = 1,
-  lightMode = false,
+  lightMode,
   paused = false,
   dpr,
   className = '',
@@ -287,7 +287,12 @@ const Aurora = ({
   const wakeRef = useRef<(() => void) | null>(null);
   const stops = (Array.isArray(colorStops) ? colorStops : []).filter(Boolean).map(String).slice(0, MAX_STOPS);
   const settings: Settings = {
-    stops: stops.length >= 2 ? stops : stops.length === 1 ? [stops[0], stops[0]] : ['#5227FF', '#7cff67'],
+    stops:
+      stops.length >= 2
+        ? stops
+        : stops.length === 1
+          ? [stops[0], stops[0]]
+          : ['var(--aurora-1)', 'var(--aurora-2)'],
     amplitude: Math.max(0, amplitude),
     blend: clamp(blend, 0, 1),
     speed,
@@ -301,7 +306,9 @@ const Aurora = ({
     mouseInteraction,
     intro,
     opacity: clamp(opacity, 0, 1),
-    lightMode,
+    lightMode:
+      lightMode ??
+      (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') !== 'dark'),
     paused,
     dpr
   };
@@ -335,19 +342,30 @@ const Aurora = ({
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const cache = new Map<string, number[]>();
+    const resolve = (value: string): string => {
+      if (!value.includes('var(')) return value;
+      const temp = document.createElement('span');
+      temp.style.color = value;
+      temp.style.display = 'none';
+      container.appendChild(temp);
+      const resolved = getComputedStyle(temp).color;
+      temp.remove();
+      return resolved;
+    };
     const parse = (value: string): number[] => {
-      const cached = cache.get(value);
+      const key = resolve(value);
+      const cached = cache.get(key);
       if (cached) return cached;
       let rgb = [1, 1, 1];
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#ffffff';
-        probe.fillStyle = value;
+        probe.fillStyle = 'rgba(0, 0, 0, 0)';
+        probe.fillStyle = key;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
         rgb = [r / 255, g / 255, b / 255];
       }
-      cache.set(value, rgb);
+      cache.set(key, rgb);
       return rgb;
     };
     const palette = new Float32Array(MAX_STOPS * 3);

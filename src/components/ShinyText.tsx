@@ -62,12 +62,23 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 let paint: CanvasRenderingContext2D | null = null;
 
+const resolveColor = (value: string): string => {
+  if (!value.includes('var(') || typeof document === 'undefined') return value;
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const resolved = getComputedStyle(probe).color;
+  probe.remove();
+  return resolved;
+};
+
 const parseColor = (value: string): number[] | null => {
   if (typeof document === 'undefined') return null;
   if (!paint) paint = document.createElement('canvas').getContext('2d');
   if (!paint) return null;
-  paint.fillStyle = '#000000';
-  paint.fillStyle = value;
+  paint.fillStyle = 'rgba(0, 0, 0, 0)';
+  paint.fillStyle = resolveColor(value);
   const resolved = String(paint.fillStyle);
   if (resolved.startsWith('#')) {
     return [1, 3, 5].map(i => parseInt(resolved.slice(i, i + 2), 16)).concat(1);
@@ -92,8 +103,8 @@ const blend = (from: number[], to: number[], amount: number) => {
 const ShinyText = ({
   text,
   children,
-  color = '#b5b5b5',
-  shineColor = '#ffffff',
+  color = 'var(--text-subtle)',
+  shineColor = 'var(--accent-light)',
   speed = 2,
   delay = 0,
   angle = 120,
@@ -201,7 +212,8 @@ const ShinyText = ({
 
     const draw = () => {
       const s = settingsRef.current!;
-      const key = `${s.color}|${s.shineColor}`;
+      const theme = document.documentElement.getAttribute('data-theme') ?? 'light';
+      const key = `${theme}|${s.color}|${s.shineColor}`;
       if (key !== state.colors) {
         state.colors = key;
         base = parseColor(s.color);

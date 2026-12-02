@@ -94,11 +94,10 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem("gicia_darkmode", darkMode.toString());
-    if (darkMode) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-    }
+    document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", darkMode ? "#060606" : "#f8fafc");
   }, [darkMode]);
 
   useEffect(() => {

@@ -52,13 +52,12 @@ export default function Home() {
           {!reduced && (
             <Suspense fallback={null}>
               <Aurora
-                colorStops={["#ff7a1a", "#ff9d4d", "#3b1a08"]}
+                colorStops={["var(--aurora-1)", "var(--aurora-2)", "var(--aurora-3)"]}
                 amplitude={0.9}
                 blend={0.55}
                 speed={0.45}
                 height={1.1}
                 opacity={0.55}
-                lightMode={false}
               />
             </Suspense>
           )}
@@ -152,7 +151,6 @@ export default function Home() {
               >
                 <SpotlightCard
                   className="g-service-card"
-                  spotlightColor="rgba(255, 122, 26, 0.22)"
                   intensity={0.7}
                 >
                   <div className="g-service-icon">
@@ -333,8 +331,6 @@ export default function Home() {
             <h2 id="cta-heading">
               <ShinyText
                 text="Have an idea? Let's build it."
-                color="#f8fafc"
-                shineColor="#ffb26b"
                 speed={4}
                 className="g-shiny"
               />
