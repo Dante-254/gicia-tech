@@ -1,113 +1,139 @@
-import React, { useState, useEffect } from "react";
-import { ArrowLeft, X, Plus, Pencil, Trash2, Upload } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import ProjectCard from "../components/ProjectCard";
+import { apiUrl, resolveImage } from "../lib/api";
+import {
+  enrichProjects,
+  type EnrichedProject,
+  type Project,
+} from "../lib/projects";
+import { usePageMeta } from "../lib/seo";
 
-type Project = {
-  id: number;
-  title: string;
-  description: string;
-  status: string;
-  image: string;
-  created_by?: string;
-  created_at?: string;
+const emptyForm = {
+  title: "",
+  description: "",
+  status: "Available",
+  image: "",
 };
 
-const API_BASE = import.meta.env.VITE_API_BASE || "";
-const api = (p: string) => (API_BASE ? `${API_BASE}${p}` : p);
-
-function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
+export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
+  const navigate = useNavigate();
+  const [projects, setProjects] = useState<EnrichedProject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("All");
   const [pageView, setPageView] = useState<"list" | "add">("list");
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    status: "Available",
-    image: "",
-  });
-  // Read once on mount — component remounts on each navigation to Projects
-  const superUser = localStorage.getItem("gicia_user") || "";
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [form, setForm] = useState(emptyForm);
+  const [selectedProject, setSelectedProject] =
+    useState<EnrichedProject | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({
-    title: "",
-    description: "",
-    status: "",
-    image: "",
-  });
+  const [editForm, setEditForm] = useState(emptyForm);
 
-  useEffect(() => {
-    const _API = import.meta.env.VITE_API_BASE || "";
-    const _api = (p: string) => (_API ? `${_API}${p}` : p);
-    fetch(_api("/api/projects"))
-      .then((res) => res.json())
-      .then((data) => {
-        const fetched = data.map((p: Project) => ({
-          ...p,
-          image:
-            p.image && p.image.startsWith("http")
-              ? p.image
-              : _API
-                ? `${_API}${encodeURI(p.image)}`
-                : p.image,
-        }));
-        setProjects(fetched);
-      })
-      .catch((err) => console.error("Failed to fetch projects:", err));
+  const loadProjects = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(apiUrl("/api/projects"));
+      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      const data: Project[] = await res.json();
+      setProjects(Array.isArray(data) ? enrichProjects(data) : []);
+      setError("");
+    } catch {
+      setProjects([]);
+      setError("Projects are temporarily unavailable. Please check back soon.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    void loadProjects();
+  }, [loadProjects]);
+
+  usePageMeta({
+    title: "Projects | Gicia Technologies",
+    description:
+      "Explore software, cloud and mobile projects delivered by Gicia Technologies in Nairobi, Kenya.",
+    path: isAdmin ? "/admin" : "/projects",
+  });
+
+  const filters = useMemo(
+    () => ["All", ...Array.from(new Set(projects.flatMap((p) => p.tags))).sort()],
+    [projects],
+  );
+
+  const filtered = useMemo(
+    () =>
+      filter === "All"
+        ? projects
+        : projects.filter((project) => project.tags.includes(filter)),
+    [projects, filter],
+  );
+
   const handleChange = (
-    e: React.ChangeEvent<
+    event: ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >,
   ) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((current) => ({
+      ...current,
+      [event.target.name]: event.target.value,
+    }));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0];
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (!file) return;
-    const fd = new FormData();
-    fd.append("image", file);
-    fetch(api("/api/upload"), {
+    const body = new FormData();
+    body.append("image", file);
+    fetch(apiUrl("/api/upload"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
       },
-      body: fd,
+      body,
     })
       .then((res) => res.json())
       .then((data) => {
-        if (data.url) setForm((prev) => ({ ...prev, image: data.url }));
+        if (data.url) {
+          setForm((current) => ({ ...current, image: data.url as string }));
+        }
       })
       .catch((err) => console.error("Upload failed:", err));
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!superUser) return;
-    const res = await fetch(api("/api/projects"), {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const res = await fetch(apiUrl("/api/projects"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
       },
-      body: JSON.stringify({ ...form }),
+      body: JSON.stringify(form),
     });
     if (res.ok) {
-      const data = await res.json();
-      if (data.project) setProjects([data.project, ...projects]);
-      setForm({ title: "", description: "", status: "Available", image: "" });
+      setForm(emptyForm);
       setPageView("list");
+      await loadProjects();
     }
   };
 
-  const openProject = (p: Project) => {
-    setSelectedProject(p);
+  const openProject = (project: EnrichedProject) => {
+    setSelectedProject(project);
     setIsEditing(false);
     setEditForm({
-      title: p.title,
-      description: p.description,
-      status: p.status,
-      image: p.image,
+      title: project.title,
+      description: project.description,
+      status: project.status,
+      image: project.image,
     });
   };
 
@@ -127,10 +153,10 @@ function Projects() {
     });
   };
 
-  const handleUpdate = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const handleUpdate = async (event?: FormEvent) => {
+    if (event) event.preventDefault();
     if (!selectedProject) return;
-    const res = await fetch(api(`/api/projects/${selectedProject.id}`), {
+    const res = await fetch(apiUrl(`/api/projects/${selectedProject.id}`), {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -139,33 +165,27 @@ function Projects() {
       body: JSON.stringify(editForm),
     });
     if (res.ok) {
-      const data = await res.json();
-      if (data.project) {
-        setProjects((prev) =>
-          prev.map((p) => (p.id === data.project.id ? data.project : p)),
-        );
-        setSelectedProject(data.project);
-        setIsEditing(false);
-      }
+      await loadProjects();
+      setIsEditing(false);
+      closeModal();
     }
   };
 
   const handleDelete = async () => {
     if (!selectedProject) return;
     if (!confirm("Delete this project? This cannot be undone.")) return;
-    const res = await fetch(api(`/api/projects/${selectedProject.id}`), {
+    const res = await fetch(apiUrl(`/api/projects/${selectedProject.id}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
       },
     });
     if (res.ok) {
-      setProjects((prev) => prev.filter((p) => p.id !== selectedProject.id));
+      await loadProjects();
       closeModal();
     }
   };
 
-  // ── ADD PROJECT PAGE ──────────────────────────────────────────────────────────
   if (pageView === "add") {
     return (
       <div className="add-project-page">
@@ -174,22 +194,26 @@ function Projects() {
             <button className="btn-back" onClick={() => setPageView("list")}>
               <ArrowLeft size={18} /> Back to Projects
             </button>
-            <h2 className="section-title" style={{ margin: 0 }}>
+            <h1 className="section-title" style={{ margin: 0 }}>
               Add New Project
-            </h2>
+            </h1>
           </div>
           <div className="add-form-card">
             <form onSubmit={handleSubmit}>
-              {/* Image upload */}
               <div className="form-group">
                 <label className="form-label">Project Image</label>
                 {form.image ? (
                   <div className="upload-preview">
-                    <img src={form.image} alt="preview" />
+                    <img
+                      src={resolveImage(form.image)}
+                      alt="Project preview"
+                    />
                     <button
                       type="button"
                       className="upload-preview-remove"
-                      onClick={() => setForm((f) => ({ ...f, image: "" }))}
+                      onClick={() =>
+                        setForm((current) => ({ ...current, image: "" }))
+                      }
                     >
                       <X size={16} />
                     </button>
@@ -214,7 +238,6 @@ function Projects() {
                 )}
               </div>
 
-              {/* Title */}
               <div className="form-group">
                 <label className="form-label">Project Title</label>
                 <input
@@ -222,12 +245,11 @@ function Projects() {
                   name="title"
                   value={form.title}
                   onChange={handleChange}
-                  placeholder="e.g. SaaS Dashboard, Mobile Banking App, E-Commerce API"
+                  placeholder="e.g. SaaS Dashboard, Mobile Banking App"
                   required
                 />
               </div>
 
-              {/* Description */}
               <div className="form-group">
                 <label className="form-label">Description</label>
                 <textarea
@@ -235,12 +257,11 @@ function Projects() {
                   name="description"
                   value={form.description}
                   onChange={handleChange}
-                  placeholder="e.g. A full-stack web application with real-time sync built using React and Node.js..."
+                  placeholder="What problem does it solve, what was built and what changed?"
                   required
                 />
               </div>
 
-              {/* Status pills */}
               <div className="form-group">
                 <label className="form-label">Status</label>
                 <div className="status-pills">
@@ -250,7 +271,7 @@ function Projects() {
                       form.status === "Available" ? "selected-available" : ""
                     }`}
                     onClick={() =>
-                      setForm((f) => ({ ...f, status: "Available" }))
+                      setForm((current) => ({ ...current, status: "Available" }))
                     }
                   >
                     ✓ Available
@@ -260,7 +281,9 @@ function Projects() {
                     className={`status-pill ${
                       form.status === "Sold" ? "selected-sold" : ""
                     }`}
-                    onClick={() => setForm((f) => ({ ...f, status: "Sold" }))}
+                    onClick={() =>
+                      setForm((current) => ({ ...current, status: "Sold" }))
+                    }
                   >
                     Sold
                   </button>
@@ -290,33 +313,19 @@ function Projects() {
     );
   }
 
-  // ── PROJECTS LIST ─────────────────────────────────────────────────────────────
   return (
-    <div className="page-wrap">
-      {/* Header row */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 28,
-        }}
-      >
+    <div className="g-container g-page-section">
+      <div className="g-project-page-head">
         <div>
-          <h2 className="section-title" style={{ marginBottom: 4 }}>
-            Projects
-          </h2>
-          <p
-            style={{
-              color: "var(--text-3)",
-              fontSize: "0.875rem",
-              margin: 0,
-            }}
-          >
-            {projects.length} project{projects.length !== 1 ? "s" : ""}
+          <p className="g-kicker">{isAdmin ? "Admin" : "Our work"}</p>
+          <h1>Projects</h1>
+          <p className="g-page-lead">
+            {isAdmin
+              ? "Create, edit and remove projects from the public portfolio."
+              : "A selection of products and platforms we have designed and built."}
           </p>
         </div>
-        {superUser && (
+        {isAdmin && (
           <button
             className="btn-primary"
             onClick={() => setPageView("add")}
@@ -327,79 +336,121 @@ function Projects() {
         )}
       </div>
 
-      {/* Project grid / empty state */}
-      {projects.length === 0 ? (
-        <div
-          style={{
-            textAlign: "center",
-            padding: "80px 0",
-            color: "var(--text-3)",
-          }}
-        >
-          <div style={{ fontSize: "3rem", marginBottom: 16 }}>📁</div>
-          <p
-            style={{
-              fontSize: "1.1rem",
-              fontWeight: 600,
-              color: "var(--text-2)",
-            }}
-          >
-            No projects yet
-          </p>
-          <p style={{ fontSize: "0.875rem" }}>
-            Projects will appear here once added.
-          </p>
-        </div>
-      ) : (
-        <div className="project-grid">
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className="project-card"
-              onClick={() => openProject(project)}
+      {!isAdmin && (
+        <div className="g-filter-row" role="group" aria-label="Filter projects">
+          {filters.map((item) => (
+            <button
+              key={item}
+              className={`g-filter${filter === item ? " active" : ""}`}
+              onClick={() => setFilter(item)}
+              aria-pressed={filter === item}
             >
-              {project.image ? (
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="project-img"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display =
-                      "none";
-                  }}
-                />
-              ) : (
-                <div className="project-img-placeholder">
-                  {project.title.charAt(0).toUpperCase()}
-                </div>
-              )}
-              <div className="project-card-body">
-                <h3 className="project-card-title">{project.title}</h3>
-                <p className="project-card-desc">{project.description}</p>
-                <span
-                  className={`badge ${
-                    project.status === "Available"
-                      ? "badge-available"
-                      : "badge-sold"
-                  }`}
-                >
-                  {project.status}
-                </span>
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {loading && (
+        <div className="g-project-grid" aria-live="polite">
+          {[0, 1, 2].map((item) => (
+            <div className="g-project-card g-skeleton" key={item}>
+              <div className="g-project-media" />
+              <div className="g-project-body">
+                <div className="g-skeleton-line" />
+                <div className="g-skeleton-line short" />
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* ── PROJECT DETAIL MODAL ───────────────────────────────────────────────── */}
+      {!loading && error && <p className="g-error">{error}</p>}
+
+      {!loading && !error && projects.length === 0 && (
+        <div className="g-empty-state">
+          <h2>No projects published yet</h2>
+          <p>
+            New case studies are being prepared. Tell us what you are building
+            and we can share relevant examples directly.
+          </p>
+        </div>
+      )}
+
+      {!loading && !error && projects.length > 0 && filtered.length === 0 && (
+        <p className="g-empty-note">
+          No projects match that filter yet.{" "}
+          <button className="g-link-button" onClick={() => setFilter("All")}>
+            Show all projects
+          </button>
+          .
+        </p>
+      )}
+
+      {!loading && !error && filtered.length > 0 && (
+        <>
+          <div className="g-project-grid">
+            {filtered.map((project) =>
+              isAdmin ? (
+                <article
+                  className="g-project-card g-project-card-admin"
+                  key={project.id}
+                  onClick={() => openProject(project)}
+                >
+                  <div className="g-project-media">
+                    {project.image ? (
+                      <img
+                        src={project.image}
+                        alt={`${project.title} preview`}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="g-project-placeholder" aria-hidden="true">
+                        {project.title.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="g-project-status">{project.status}</span>
+                  </div>
+                  <div className="g-project-body">
+                    <div className="g-tags">
+                      {project.tags.map((tag) => (
+                        <span className="g-tag" key={tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    <span className="g-text-link">Click to manage →</span>
+                  </div>
+                </article>
+              ) : (
+                <ProjectCard key={project.id} project={project} />
+              ),
+            )}
+          </div>
+          {projects.length < 3 && !isAdmin && (
+            <p className="g-empty-note">
+              We are documenting more recent work.{" "}
+              <button
+                className="g-link-button"
+                onClick={() => navigate("/contact")}
+              >
+                Ask for relevant examples
+              </button>
+              .
+            </p>
+          )}
+        </>
+      )}
+
       {selectedProject && (
         <div className="modal-backdrop" onClick={closeModal}>
           <div
             className="modal-box"
             style={{ padding: 0, overflow: "hidden", position: "relative" }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
           >
-            {/* X close button — always visible top right */}
             <button
               className="modal-close-btn"
               onClick={closeModal}
@@ -424,6 +475,7 @@ function Projects() {
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "flex-start",
+                      gap: 12,
                       marginBottom: 12,
                     }}
                   >
@@ -467,48 +519,39 @@ function Projects() {
                     Posted by {selectedProject.created_by ?? "Unknown"}
                   </p>
                   <div className="modal-actions">
-                    {superUser && (
-                      <>
-                        <button
-                          className="btn-ghost"
-                          onClick={handleStartEdit}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                          }}
-                        >
-                          <Pencil size={14} /> Edit
-                        </button>
-                        <button
-                          className="btn-danger"
-                          onClick={handleDelete}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                          }}
-                        >
-                          <Trash2 size={14} /> Delete
-                        </button>
-                      </>
-                    )}
+                    <button
+                      className="btn-ghost"
+                      onClick={handleStartEdit}
+                      style={{ display: "flex", alignItems: "center", gap: 6 }}
+                    >
+                      <Pencil size={14} /> Edit
+                    </button>
+                    <button
+                      className="btn-danger"
+                      onClick={handleDelete}
+                      style={{ display: "flex", alignItems: "center", gap: 6 }}
+                    >
+                      <Trash2 size={14} /> Delete
+                    </button>
                   </div>
                 </div>
               </>
             ) : (
               <div style={{ padding: "28px" }}>
-                <h3 style={{ margin: "0 0 24px", fontWeight: 700 }}>
+                <h2 style={{ margin: "0 0 24px", fontWeight: 700 }}>
                   Edit Project
-                </h3>
+                </h2>
                 <form onSubmit={handleUpdate}>
                   <div className="form-group">
                     <label className="form-label">Title</label>
                     <input
                       className="form-input"
                       value={editForm.title}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, title: e.target.value })
+                      onChange={(event) =>
+                        setEditForm((current) => ({
+                          ...current,
+                          title: event.target.value,
+                        }))
                       }
                     />
                   </div>
@@ -517,11 +560,11 @@ function Projects() {
                     <textarea
                       className="form-textarea"
                       value={editForm.description}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          description: e.target.value,
-                        })
+                      onChange={(event) =>
+                        setEditForm((current) => ({
+                          ...current,
+                          description: event.target.value,
+                        }))
                       }
                     />
                   </div>
@@ -536,7 +579,10 @@ function Projects() {
                             : ""
                         }`}
                         onClick={() =>
-                          setEditForm((f) => ({ ...f, status: "Available" }))
+                          setEditForm((current) => ({
+                            ...current,
+                            status: "Available",
+                          }))
                         }
                       >
                         ✓ Available
@@ -547,7 +593,10 @@ function Projects() {
                           editForm.status === "Sold" ? "selected-sold" : ""
                         }`}
                         onClick={() =>
-                          setEditForm((f) => ({ ...f, status: "Sold" }))
+                          setEditForm((current) => ({
+                            ...current,
+                            status: "Sold",
+                          }))
                         }
                       >
                         Sold
@@ -575,5 +624,3 @@ function Projects() {
     </div>
   );
 }
-
-export default Projects;

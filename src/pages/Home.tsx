@@ -1,164 +1,366 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import SplitText from "../components/SplitText";
+import ShinyText from "../components/ShinyText";
+import SpotlightCard from "../components/SpotlightCard";
+import CountUp from "../components/CountUp";
+import FadeContent from "../components/FadeContent";
+import Magnet from "../components/Magnet";
+import RotatingWord from "../components/RotatingWord";
+import TechMarquee from "../components/TechMarquee";
+import ProjectCard from "../components/ProjectCard";
+import ServiceIcon from "../components/ServiceIcon";
+import { useProjects } from "../lib/projects";
+import { usePageMeta } from "../lib/seo";
+import { usePrefersReducedMotion } from "../lib/motion";
+import {
+  PROCESS,
+  SERVICES,
+  SITE_WHATSAPP,
+  STATS,
+  TESTIMONIALS,
+} from "../lib/content";
 
-type Project = {
-  id: number;
-  title: string;
-  description: string;
-  status: string;
-  image: string;
-};
+const Aurora = lazy(() => import("../components/Aurora"));
 
-function Home() {
-  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
+export default function Home() {
+  const reduced = usePrefersReducedMotion();
+  const { projects, loading, error } = useProjects();
 
-  const API_BASE = import.meta.env.VITE_API_BASE || "";
-  const api = (p: string) => (API_BASE ? `${API_BASE}${p}` : p);
+  usePageMeta({
+    title: "Gicia Technologies | Software, Cloud & Mobile Development in Nairobi",
+    description:
+      "Gicia Technologies is a Nairobi software development company building web, cloud and mobile products for businesses in Kenya and beyond.",
+    path: "/",
+  });
 
-  useEffect(() => {
-    fetch(api("/api/projects"))
-      .then((res) => res.json())
-      .then((data) => {
-        const projects = data.map((p: Project) => ({
-          ...p,
-          image:
-            p.image && p.image.startsWith("http")
-              ? p.image
-              : API_BASE
-                ? `${API_BASE}${encodeURI(p.image)}`
-                : p.image,
-        }));
-        setFeaturedProjects(projects);
-      })
-      .catch((err) => console.error("Failed to fetch projects:", err));
-  }, []);
-
-  useEffect(() => {
-    if (!featuredProjects || featuredProjects.length === 0) return;
-    const id = setInterval(() => {
-      setActiveIndex((i) => (i + 1) % featuredProjects.length);
-    }, 3500);
-    return () => clearInterval(id);
-  }, [featuredProjects]);
+  const featured = projects.slice(0, 3);
 
   return (
-    <div>
-      {/* HERO SECTION */}
-      <section className="hero-section">
-        {featuredProjects.map((p, idx) => (
-          <div
-            key={p.id}
-            className={`hero-slide ${idx === activeIndex ? "active" : ""}`}
-            style={{ backgroundImage: `url(${p.image})` }}
-          />
-        ))}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.6))",
-            zIndex: 1,
-          }}
-        />
-        <div className="hero-overlay">
-          <h1 className="hero-title">
-            Building Tomorrow,
-            <br />
-            Today
-          </h1>
-          <p className="hero-subtitle">
-            Discover exceptional projects built with integrity and excellence
+    <>
+      <section className="g-hero">
+        <div className="g-hero-bg" aria-hidden="true">
+          {!reduced && (
+            <Suspense fallback={null}>
+              <Aurora
+                colorStops={["#ff7a1a", "#ff9d4d", "#3b1a08"]}
+                amplitude={0.9}
+                blend={0.55}
+                speed={0.45}
+                height={1.1}
+                opacity={0.55}
+                lightMode={false}
+              />
+            </Suspense>
+          )}
+        </div>
+        <div className="g-hero-inner">
+          <p className="g-eyebrow">
+            <MapPin size={15} aria-hidden="true" /> Nairobi, Kenya · Software ·
+            Cloud · Mobile
           </p>
+
+          <h1 className="g-hero-title">
+            {reduced ? (
+              <>
+                Building <span className="g-accent">Tomorrow</span>, Today
+              </>
+            ) : (
+              <SplitText
+                text="Building Tomorrow, Today"
+                tag="span"
+                splitType="words, chars"
+                effect="rise"
+                delay={120}
+                duration={0.7}
+                staggerFrom="start"
+                className="g-split"
+              />
+            )}
+          </h1>
+
+          <p className="g-hero-lead">
+            We design and build <RotatingWord /> products that help Kenyan
+            businesses work faster, serve customers better and grow with
+            confidence.
+          </p>
+
+          <div className="g-hero-actions">
+            <Magnet padding={18} magnetStrength={0.18} disabled={reduced}>
+              <Link className="g-btn g-btn-primary" to="/contact">
+                Start a project <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </Magnet>
+            <Link className="g-btn g-btn-secondary" to="/projects">
+              View our work
+            </Link>
+          </div>
+
+          <ul className="g-hero-points">
+            <li>
+              <Check size={15} aria-hidden="true" /> Clear scope and pricing
+            </li>
+            <li>
+              <Check size={15} aria-hidden="true" /> Built for mobile first
+            </li>
+            <li>
+              <Check size={15} aria-hidden="true" /> Support after launch
+            </li>
+          </ul>
         </div>
       </section>
 
-      {/* SERVICES + FEATURED PROJECTS */}
-      <div className="page-wrap">
-        <h2 className="section-title">Our Services</h2>
-        <p className="section-subtitle">What we do best</p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 20,
-            marginBottom: 56,
-          }}
-        >
-          {[
-            {
-              image:
-                "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80&fit=crop",
-              name: "Software Development",
-              desc: "Custom web and desktop applications built to solve real business problems — fast, clean, and maintainable.",
-            },
-            {
-              image:
-                "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&q=80&fit=crop",
-              name: "Cloud Solutions",
-              desc: "Scalable, secure cloud infrastructure that grows with your business and keeps your data always available.",
-            },
-            {
-              image:
-                "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&q=80&fit=crop",
-              name: "Mobile Development",
-              desc: "Polished Android and iOS apps with intuitive interfaces that users actually enjoy using every day.",
-            },
-          ].map((s, i) => (
-            <div key={i} className="service-card">
-              <img src={s.image} alt={s.name} className="service-card-img" />
-              <div className="service-card-body">
-                <h3 className="service-name">{s.name}</h3>
-                <p className="service-desc">{s.desc}</p>
-              </div>
-            </div>
-          ))}
+      <section className="g-trust" aria-labelledby="trust-heading">
+        <div className="g-container">
+          <div className="g-trust-header">
+            <h2 id="trust-heading">Technologies we use</h2>
+            <p>Practical tools chosen for reliability, not hype.</p>
+          </div>
+          <TechMarquee />
         </div>
+      </section>
 
-        {/* FEATURED PROJECTS */}
-        {featuredProjects.length > 0 && (
-          <>
-            <h2 className="section-title">Featured Projects</h2>
-            <p className="section-subtitle">Our latest work</p>
-            <div className="project-grid">
-              {featuredProjects.slice(0, 6).map((project) => (
-                <div key={project.id} className="project-card">
-                  {project.image ? (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="project-img"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display =
-                          "none";
-                      }}
-                    />
-                  ) : (
-                    <div className="project-img-placeholder">
-                      {project.title.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                  <div className="project-card-body">
-                    <h3 className="project-card-title">{project.title}</h3>
-                    <p className="project-card-desc">{project.description}</p>
-                    <span
-                      className={`badge ${
-                        project.status === "Available"
-                          ? "badge-available"
-                          : "badge-sold"
-                      }`}
-                    >
-                      {project.status}
-                    </span>
+      <section className="g-section" id="services" aria-labelledby="services-heading">
+        <div className="g-container">
+          <div className="g-section-head">
+            <p className="g-kicker">What we do</p>
+            <h2 id="services-heading">Three ways we help you ship.</h2>
+            <p className="g-section-lead">
+              Every engagement starts with the business problem — then we choose
+              the right technology to solve it.
+            </p>
+          </div>
+
+          <div className="g-services-grid">
+            {SERVICES.map((service, index) => (
+              <FadeContent
+                key={service.slug}
+                className="g-fade-wrap"
+                delay={index * 90}
+                duration={0.6}
+                effect="focus"
+                once
+              >
+                <SpotlightCard
+                  className="g-service-card"
+                  spotlightColor="rgba(255, 122, 26, 0.22)"
+                  intensity={0.7}
+                >
+                  <div className="g-service-icon">
+                    <ServiceIcon name={service.icon} />
+                  </div>
+                  <h3>{service.title}</h3>
+                  <p className="g-service-tagline">{service.tagline}</p>
+                  <p className="g-service-desc">{service.description}</p>
+                  <ul className="g-check-list">
+                    {service.capabilities.map((item) => (
+                      <li key={item}>
+                        <Check size={15} aria-hidden="true" /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link className="g-text-link" to={`/services#${service.slug}`}>
+                    Learn more <span aria-hidden="true">→</span>
+                  </Link>
+                </SpotlightCard>
+              </FadeContent>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="g-section g-section-alt" aria-labelledby="stats-heading">
+        <div className="g-container">
+          <div className="g-section-head g-section-head-center">
+            <p className="g-kicker">Why Gicia</p>
+            <h2 id="stats-heading">Small team. Serious delivery.</h2>
+            <p className="g-section-lead">
+              We keep the team close to the work, so decisions are fast and
+              quality is never outsourced.
+            </p>
+          </div>
+          <div className="g-stats">
+            {STATS.map((stat) => (
+              <div className="g-stat" key={stat.label}>
+                <span className="g-stat-value">
+                  <CountUp
+                    to={stat.value}
+                    suffix={stat.suffix}
+                    duration={1.4}
+                    trigger="view"
+                  />
+                </span>
+                <span className="g-stat-label">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="g-assurances">
+            <span>
+              <ShieldCheck size={18} aria-hidden="true" /> Built with security in
+              mind
+            </span>
+            <span>
+              <Clock size={18} aria-hidden="true" /> Clear milestones and updates
+            </span>
+            <span>
+              <Sparkles size={18} aria-hidden="true" /> Design that feels
+              considered
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="g-section" aria-labelledby="work-heading">
+        <div className="g-container">
+          <div className="g-section-head g-section-head-row">
+            <div>
+              <p className="g-kicker">Selected work</p>
+              <h2 id="work-heading">Recent projects</h2>
+              <p className="g-section-lead">
+                Real problems, considered solutions and maintainable code.
+              </p>
+            </div>
+            <Link className="g-btn g-btn-secondary" to="/projects">
+              View all projects
+            </Link>
+          </div>
+
+          {loading && (
+            <div className="g-project-grid" aria-live="polite">
+              {[0, 1, 2].map((item) => (
+                <div className="g-project-card g-skeleton" key={item}>
+                  <div className="g-project-media" />
+                  <div className="g-project-body">
+                    <div className="g-skeleton-line" />
+                    <div className="g-skeleton-line short" />
                   </div>
                 </div>
               ))}
             </div>
-          </>
-        )}
-      </div>
-    </div>
+          )}
+
+          {!loading && error && <p className="g-error">{error}</p>}
+
+          {!loading && !error && featured.length > 0 && (
+            <>
+              <div className="g-project-grid">
+                {featured.map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
+              </div>
+              {projects.length < 3 && (
+                <p className="g-empty-note">
+                  More case studies are being documented. In the meantime,{" "}
+                  <Link to="/contact">tell us what you&apos;re building</Link>.
+                </p>
+              )}
+            </>
+          )}
+
+          {!loading && !error && featured.length === 0 && (
+            <div className="g-empty-state">
+              <MessageCircle size={28} aria-hidden="true" />
+              <h3>Case studies coming soon</h3>
+              <p>
+                We are documenting recent work. Tell us about your project and
+                we&apos;ll share relevant examples directly.
+              </p>
+              <Link className="g-btn g-btn-primary" to="/contact">
+                Start a conversation
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="g-section g-section-alt" aria-labelledby="process-heading">
+        <div className="g-container">
+          <div className="g-section-head g-section-head-center">
+            <p className="g-kicker">How we work</p>
+            <h2 id="process-heading">A process built for clarity.</h2>
+            <p className="g-section-lead">
+              No black boxes. You always know what is happening, what comes next
+              and what it costs.
+            </p>
+          </div>
+          <ol className="g-process">
+            {PROCESS.map((step) => (
+              <li className="g-process-step" key={step.step}>
+                <span className="g-process-number">{step.step}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {TESTIMONIALS.length > 0 && (
+        <section className="g-section" aria-labelledby="testimonials-heading">
+          <div className="g-container">
+            <div className="g-section-head g-section-head-center">
+              <p className="g-kicker">Client feedback</p>
+              <h2 id="testimonials-heading">What clients say</h2>
+            </div>
+            <div className="g-testimonials">
+              {TESTIMONIALS.map((testimonial) => (
+                <blockquote className="g-testimonial" key={testimonial.name}>
+                  <p>&ldquo;{testimonial.quote}&rdquo;</p>
+                  <footer>
+                    <strong>{testimonial.name}</strong>
+                    <span>{testimonial.role}</span>
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="g-cta-band" aria-labelledby="cta-heading">
+        <div className="g-container g-cta-inner">
+          <div>
+            <p className="g-kicker">Let&apos;s build</p>
+            <h2 id="cta-heading">
+              <ShinyText
+                text="Have an idea? Let's build it."
+                color="#f8fafc"
+                shineColor="#ffb26b"
+                speed={4}
+                className="g-shiny"
+              />
+            </h2>
+            <p>
+              Share the problem and we&apos;ll come back with a clear next step —
+              usually within one business day.
+            </p>
+          </div>
+          <div className="g-cta-actions">
+            <Link className="g-btn g-btn-primary" to="/contact">
+              Start a project <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a
+              className="g-btn g-btn-whatsapp"
+              href={`https://wa.me/${SITE_WHATSAPP}?text=${encodeURIComponent(
+                "Hi Gicia, I'd like to discuss a project.",
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={17} aria-hidden="true" /> Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
-
-export default Home;

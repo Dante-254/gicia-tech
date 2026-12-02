@@ -1,0 +1,43 @@
+import { Link } from "react-router-dom";
+import type { EnrichedProject } from "../lib/projects";
+
+export default function ProjectCard({ project }: { project: EnrichedProject }) {
+  return (
+    <article className="g-project-card">
+      <Link
+        to={`/projects/${project.slug}`}
+        className="g-project-media"
+        aria-label={`View ${project.title} case study`}
+      >
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={`${project.title} project preview`}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span className="g-project-placeholder" aria-hidden="true">
+            {project.title.charAt(0).toUpperCase()}
+          </span>
+        )}
+      </Link>
+      <div className="g-project-body">
+        <div className="g-tags">
+          {project.tags.map((tag) => (
+            <span className="g-tag" key={tag}>
+              {tag}
+            </span>
+          ))}
+        </div>
+        <h3>
+          <Link to={`/projects/${project.slug}`}>{project.title}</Link>
+        </h3>
+        <p>{project.description}</p>
+        <Link className="g-text-link" to={`/projects/${project.slug}`}>
+          Read the case study <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </article>
+  );
+}

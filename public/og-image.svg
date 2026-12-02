@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Gicia Technologies — Building Tomorrow, Today">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a0a"/>
+      <stop offset="1" stop-color="#140b05"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a33"/>
+      <stop offset="1" stop-color="#f25f00"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.24" r="0.55">
+      <stop offset="0" stop-color="#ff7a1a" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.1" cy="0.9" r="0.6">
+      <stop offset="0" stop-color="#ff7a1a" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+
+  <g opacity="0.16" stroke="#ff7a1a" stroke-width="1">
+    <path d="M0 140 H1200 M0 250 H1200 M0 360 H1200 M0 470 H1200 M0 580 H1200"/>
+    <path d="M120 0 V630 M280 0 V630 M440 0 V630 M600 0 V630 M760 0 V630 M920 0 V630 M1080 0 V630"/>
+  </g>
+
+  <g transform="translate(88 84)">
+    <rect width="104" height="104" rx="26" fill="url(#orange)"/>
+    <path d="M75 43c-3.6-7.5-11.1-12.2-19.7-12.2-12.5 0-22.8 10.3-22.8 22.8s10.3 22.8 22.8 22.8c10.1 0 18.6-6.5 21.5-15.6H51.5v-8.5H88v4.6C88 76.7 73.2 91.5 55.3 91.5 33.4 91.5 15.6 73.7 15.6 51.8S33.4 12.1 55.3 12.1c13.2 0 24.8 6.7 31.3 17L75 43Z" fill="#fff"/>
+  </g>
+
+  <text x="88" y="280" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="6">GICIA TECHNOLOGIES</text>
+
+  <text x="88" y="400" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-3">Building Tomorrow,</text>
+  <text x="88" y="486" fill="#ff7a1a" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-3">Today.</text>
+
+  <text x="88" y="552" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="500">Software · Cloud · Mobile  |  Nairobi, Kenya</text>
+
+  <g transform="translate(960 470)">
+    <rect width="152" height="52" rx="26" fill="none" stroke="#ff7a1a" stroke-opacity="0.55"/>
+    <text x="76" y="34" fill="#ffb26b" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="700" text-anchor="middle" letter-spacing="2">BUILD WITH GICIA</text>
+  </g>
+</svg>
