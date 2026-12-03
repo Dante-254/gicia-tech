@@ -55,7 +55,6 @@ for (const p of projects) {
 
     console.log(`Uploading ${imgPath} to Cloudinary...`);
     // await upload
-    // eslint-disable-next-line no-await-in-loop
     const result = await cloudinary.uploader.upload(imgPath, {
       folder: "giciaa-projects",
     });

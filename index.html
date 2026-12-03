@@ -1,9 +1,121 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gicia Technologies</title>
+    <meta name="theme-color" content="#0E0E10" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("gicia_darkmode");
+          var dark = saved !== "false";
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#0E0E10" : "#f8fafc");
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Gicia Technologies | Software, Cloud & Mobile Development in Nairobi</title>
+    <meta
+      name="description"
+      content="Gicia Technologies is a Nairobi software development company building web, cloud and mobile products for businesses in Kenya and beyond."
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://gicia-tech-silk.vercel.app/" />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gicia Technologies" />
+    <meta
+      property="og:title"
+      content="Gicia Technologies | Software, Cloud & Mobile Development in Nairobi"
+    />
+    <meta
+      property="og:description"
+      content="A Nairobi software company building web, cloud and mobile products for businesses in Kenya and beyond."
+    />
+    <meta property="og:url" content="https://gicia-tech-silk.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://gicia-tech-silk.vercel.app/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gicia Technologies — Building Tomorrow, Today" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Gicia Technologies | Software, Cloud & Mobile Development in Nairobi"
+    />
+    <meta
+      name="twitter:description"
+      content="A Nairobi software company building web, cloud and mobile products for businesses in Kenya and beyond."
+    />
+    <meta
+      name="twitter:image"
+      content="https://gicia-tech-silk.vercel.app/og-image.png"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://gicia-tech-silk.vercel.app/#organization",
+            "name": "Gicia Technologies",
+            "url": "https://gicia-tech-silk.vercel.app/",
+            "logo": "https://gicia-tech-silk.vercel.app/icon-512.png",
+            "email": "giciadaniel575@gmail.com",
+            "telephone": "+254792180726",
+            "description": "Kenyan software company offering custom software development, cloud solutions and mobile app development from Nairobi.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Nairobi",
+              "addressCountry": "KE"
+            },
+            "areaServed": {
+              "@type": "Country",
+              "name": "Kenya"
+            },
+            "sameAs": [
+              "https://www.linkedin.com/in/daniel-gicia-ndiritu",
+              "https://github.com/Dante-254",
+              "https://www.instagram.com/_d.an.te_/"
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+254792180726",
+              "email": "giciadaniel575@gmail.com",
+              "contactType": "sales",
+              "areaServed": "KE",
+              "availableLanguage": ["English", "Swahili"]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://gicia-tech-silk.vercel.app/#website",
+            "url": "https://gicia-tech-silk.vercel.app/",
+            "name": "Gicia Technologies",
+            "publisher": {
+              "@id": "https://gicia-tech-silk.vercel.app/#organization"
+            },
+            "inLanguage": "en"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

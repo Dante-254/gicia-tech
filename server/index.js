@@ -12,6 +12,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { fileURLToPath } from "url";
 import fs from "fs";
 import { createClient } from "@supabase/supabase-js";
+import { sendContactEmail, validateContact } from "./contact.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -238,6 +239,19 @@ app.delete("/api/projects/:id", authenticate, async (req, res) => {
   await deleteCloudinaryImage(project?.image);
 
   res.json({ ok: true });
+});
+
+// Contact form → Resend
+app.post("/api/contact", async (req, res) => {
+  const error = validateContact(req.body || {});
+  if (error) return res.status(400).json({ error });
+  try {
+    await sendContactEmail(req.body);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Contact form error:", err.message);
+    res.status(503).json({ error: err.message });
+  }
 });
 
 // Upload image → Cloudinary

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://gicia-tech-silk.vercel.app/sitemap.xml

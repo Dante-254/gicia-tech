@@ -6,6 +6,7 @@ services:
     plan: starter
     repo: "https://github.com/Dante-254/gicia-tech.git"
     branch: master
+    rootDir: server
     buildCommand: "npm install"
     startCommand: "npm start"
     envVars:
@@ -23,5 +24,11 @@ services:
         value: "<REPLACE>"
       - key: SUPABASE_SERVICE_ROLE_KEY
         value: "<REPLACE>"
+      - key: RESEND_API_KEY
+        value: "<REPLACE>"
+      - key: CONTACT_TO_EMAIL
+        value: "giciadaniel575@gmail.com"
+      - key: CONTACT_FROM_EMAIL
+        value: "Gicia Website <onboarding@resend.dev>"
       - key: NODE_ENV
         value: "production"

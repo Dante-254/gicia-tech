@@ -103,4 +103,9 @@ declare module "lucide-react" {
   export const Clock: LucideIcon;
   export const Tag: LucideIcon;
   export const Layers: LucideIcon;
+  export const ShieldCheck: LucideIcon;
+  export const Sparkles: LucideIcon;
+  export const HeartHandshake: LucideIcon;
+  export const Globe2: LucideIcon;
+  export const Target: LucideIcon;
 }
