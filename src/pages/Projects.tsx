@@ -25,6 +25,14 @@ import {
 } from "../lib/projects";
 import { usePageMeta } from "../lib/seo";
 
+async function getAdminErrorMessage(res: Response, fallback: string) {
+  if (res.status === 401) {
+    return "Your session expired. Please sign out and sign in again.";
+  }
+  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  return data.error || fallback;
+}
+
 const emptyForm = {
   title: "",
   description: "",
@@ -45,6 +53,7 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
     useState<EnrichedProject | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState(emptyForm);
+  const [managerError, setManagerError] = useState("");
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -115,27 +124,38 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
           setForm((current) => ({ ...current, image: data.url as string }));
         }
       })
-      .catch((err) => console.error("Upload failed:", err));
+      .catch(() => setManagerError("Image upload failed. Please try again."));
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const res = await fetch(apiUrl("/api/projects"), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
-      },
-      body: JSON.stringify(form),
-    });
-    if (res.ok) {
+    setManagerError("");
+    try {
+      const res = await fetch(apiUrl("/api/projects"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
+        },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await getAdminErrorMessage(res, "Could not save the project."),
+        );
+      }
       setForm(emptyForm);
       setPageView("list");
       await loadProjects();
+    } catch (err) {
+      setManagerError(
+        err instanceof Error ? err.message : "Could not save the project.",
+      );
     }
   };
 
   const openProject = (project: EnrichedProject) => {
+    setManagerError("");
     setSelectedProject(project);
     setIsEditing(false);
     setEditForm({
@@ -148,6 +168,7 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
   };
 
   const closeModal = () => {
+    setManagerError("");
     setSelectedProject(null);
     setIsEditing(false);
   };
@@ -167,33 +188,53 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
   const handleUpdate = async (event?: FormEvent) => {
     if (event) event.preventDefault();
     if (!selectedProject) return;
-    const res = await fetch(apiUrl(`/api/projects/${selectedProject.id}`), {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
-      },
-      body: JSON.stringify(editForm),
-    });
-    if (res.ok) {
+    setManagerError("");
+    try {
+      const res = await fetch(apiUrl(`/api/projects/${selectedProject.id}`), {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
+        },
+        body: JSON.stringify(editForm),
+      });
+      if (!res.ok) {
+        throw new Error(
+          await getAdminErrorMessage(res, "Could not update the project."),
+        );
+      }
       await loadProjects();
       setIsEditing(false);
       closeModal();
+    } catch (err) {
+      setManagerError(
+        err instanceof Error ? err.message : "Could not update the project.",
+      );
     }
   };
 
   const handleDelete = async () => {
     if (!selectedProject) return;
     if (!confirm("Delete this project? This cannot be undone.")) return;
-    const res = await fetch(apiUrl(`/api/projects/${selectedProject.id}`), {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
-      },
-    });
-    if (res.ok) {
+    setManagerError("");
+    try {
+      const res = await fetch(apiUrl(`/api/projects/${selectedProject.id}`), {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
+        },
+      });
+      if (!res.ok) {
+        throw new Error(
+          await getAdminErrorMessage(res, "Could not delete the project."),
+        );
+      }
       await loadProjects();
       closeModal();
+    } catch (err) {
+      setManagerError(
+        err instanceof Error ? err.message : "Could not delete the project.",
+      );
     }
   };
 
@@ -312,6 +353,8 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                   </button>
                 </div>
               </div>
+
+              {managerError && <p className="g-error">{managerError}</p>}
 
               <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
                 <button
@@ -552,6 +595,7 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                   >
                     Posted by {selectedProject.created_by ?? "Unknown"}
                   </p>
+                  {managerError && <p className="g-error">{managerError}</p>}
                   <div className="modal-actions">
                     <button
                       className="btn-ghost"
@@ -652,6 +696,7 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                       </button>
                     </div>
                   </div>
+                  {managerError && <p className="g-error">{managerError}</p>}
                   <div className="modal-actions">
                     <button
                       type="button"
