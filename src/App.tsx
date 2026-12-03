@@ -16,6 +16,10 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import logoOnLight from "./assets/brand/gicia-logo-on-light.svg";
+import logoOnDark from "./assets/brand/gicia-logo-on-dark.svg";
+import markOnLight from "./assets/brand/gicia-mark-on-light.svg";
+import markOnDark from "./assets/brand/gicia-mark-on-dark.svg";
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
 const Projects = lazy(() => import("./pages/Projects"));
@@ -131,14 +135,14 @@ export default function App() {
             <span className="logo-mark" aria-hidden="true">
               <img
                 className="brand-mark brand-mark-light"
-                src="/brand/gicia-mark-on-light.svg"
+                src={markOnLight}
                 alt=""
                 width="40"
                 height="40"
               />
               <img
                 className="brand-mark brand-mark-dark"
-                src="/brand/gicia-mark-on-dark.svg"
+                src={markOnDark}
                 alt=""
                 width="40"
                 height="40"
@@ -260,14 +264,14 @@ export default function App() {
             >
               <img
                 className="brand-lockup brand-lockup-light"
-                src="/brand/gicia-logo-on-light.svg"
+                src={logoOnLight}
                 alt=""
                 width="223"
                 height="72"
               />
               <img
                 className="brand-lockup brand-lockup-dark"
-                src="/brand/gicia-logo-on-dark.svg"
+                src={logoOnDark}
                 alt=""
                 width="223"
                 height="72"
