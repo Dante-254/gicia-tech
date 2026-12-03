@@ -235,7 +235,6 @@ app.put("/api/projects/:id", authenticate, async (req, res) => {
       status,
       image,
       project_url: website.url,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", id)
     .select();
