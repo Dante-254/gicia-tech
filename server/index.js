@@ -169,6 +169,21 @@ app.get("/api/config", (_req, res) => {
   });
 });
 
+function normalizeProjectUrl(value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return { url: null };
+  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { error: "Enter a valid website URL." };
+    }
+    return { url: parsed.toString() };
+  } catch {
+    return { error: "Enter a valid website URL." };
+  }
+}
+
 // List all projects
 app.get("/api/projects", async (_req, res) => {
   const { data, error } = await supabase
@@ -181,8 +196,10 @@ app.get("/api/projects", async (_req, res) => {
 
 // Create a project (owner only)
 app.post("/api/projects", authenticate, async (req, res) => {
-  const { title, description, status, image } = req.body;
+  const { title, description, status, image, project_url } = req.body;
   if (!title) return res.status(400).json({ error: "Title is required" });
+  const website = normalizeProjectUrl(project_url);
+  if (website.error) return res.status(400).json({ error: website.error });
 
   const { data, error } = await supabase
     .from("projects")
@@ -192,6 +209,7 @@ app.post("/api/projects", authenticate, async (req, res) => {
         description: description || "",
         status: status || "Available",
         image: image || null,
+        project_url: website.url,
         created_by: req.user.username,
         created_at: new Date().toISOString(),
       },
@@ -205,7 +223,9 @@ app.post("/api/projects", authenticate, async (req, res) => {
 // Update a project (owner only)
 app.put("/api/projects/:id", authenticate, async (req, res) => {
   const id = Number(req.params.id);
-  const { title, description, status, image } = req.body;
+  const { title, description, status, image, project_url } = req.body;
+  const website = normalizeProjectUrl(project_url);
+  if (website.error) return res.status(400).json({ error: website.error });
 
   const { data, error } = await supabase
     .from("projects")
@@ -214,6 +234,7 @@ app.put("/api/projects/:id", authenticate, async (req, res) => {
       description,
       status,
       image,
+      project_url: website.url,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)

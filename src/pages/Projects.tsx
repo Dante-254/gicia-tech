@@ -7,7 +7,15 @@ import {
   type FormEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import ProjectCard from "../components/ProjectCard";
 import { apiUrl, resolveImage } from "../lib/api";
 import {
@@ -22,6 +30,7 @@ const emptyForm = {
   description: "",
   status: "Available",
   image: "",
+  project_url: "",
 };
 
 export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -134,6 +143,7 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
       description: project.description,
       status: project.status,
       image: project.image,
+      project_url: project.project_url ?? "",
     });
   };
 
@@ -150,6 +160,7 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
       description: selectedProject.description,
       status: selectedProject.status,
       image: selectedProject.image,
+      project_url: selectedProject.project_url ?? "",
     });
   };
 
@@ -259,6 +270,18 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                   onChange={handleChange}
                   placeholder="What problem does it solve, what was built and what changed?"
                   required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Live website URL</label>
+                <input
+                  className="form-input"
+                  name="project_url"
+                  type="url"
+                  value={form.project_url}
+                  onChange={handleChange}
+                  placeholder="https://example.com"
                 />
               </div>
 
@@ -509,6 +532,17 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                   >
                     {selectedProject.description}
                   </p>
+                  {selectedProject.project_url && (
+                    <a
+                      className="g-text-link"
+                      href={selectedProject.project_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                      Visit website <ExternalLink size={14} />
+                    </a>
+                  )}
                   <p
                     style={{
                       color: "var(--text-3)",
@@ -566,6 +600,21 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                           description: event.target.value,
                         }))
                       }
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Live website URL</label>
+                    <input
+                      className="form-input"
+                      type="url"
+                      value={editForm.project_url}
+                      onChange={(event) =>
+                        setEditForm((current) => ({
+                          ...current,
+                          project_url: event.target.value,
+                        }))
+                      }
+                      placeholder="https://example.com"
                     />
                   </div>
                   <div className="form-group">

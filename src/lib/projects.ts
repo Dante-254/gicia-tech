@@ -7,6 +7,7 @@ export type Project = {
   description: string;
   status: string;
   image: string;
+  project_url?: string;
   created_by?: string;
   created_at?: string;
 };
@@ -90,6 +91,7 @@ function buildCaseStudy(project: Project, tags: string[]): CaseStudy {
       "A codebase the team can keep extending",
     ],
     stack: tags,
+    link: project.project_url || undefined,
     ...override,
   };
 }

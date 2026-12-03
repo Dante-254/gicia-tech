@@ -2310,6 +2310,19 @@ body {
   color: var(--accent);
 }
 
+.g-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.g-project-links .g-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .g-project-body p {
   display: -webkit-box;
   -webkit-line-clamp: 3;

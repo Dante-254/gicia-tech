@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
 import type { EnrichedProject } from "../lib/projects";
 
 export default function ProjectCard({ project }: { project: EnrichedProject }) {
@@ -34,9 +35,21 @@ export default function ProjectCard({ project }: { project: EnrichedProject }) {
           <Link to={`/projects/${project.slug}`}>{project.title}</Link>
         </h3>
         <p>{project.description}</p>
-        <Link className="g-text-link" to={`/projects/${project.slug}`}>
-          Read the case study <span aria-hidden="true">→</span>
-        </Link>
+        <div className="g-project-links">
+          <Link className="g-text-link" to={`/projects/${project.slug}`}>
+            Read the case study <span aria-hidden="true">→</span>
+          </Link>
+          {project.caseStudy.link && (
+            <a
+              className="g-text-link"
+              href={project.caseStudy.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit website <ExternalLink size={14} />
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );

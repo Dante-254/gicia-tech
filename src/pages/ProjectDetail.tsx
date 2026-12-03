@@ -83,7 +83,7 @@ export default function ProjectDetail() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Visit project <ExternalLink size={16} />
+              Visit website <ExternalLink size={16} />
             </a>
           )}
         </header>
