@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { apiUrl } from "../lib/api";
-import { BUDGET_OPTIONS, SERVICE_OPTIONS } from "../lib/content";
+import {
+  BUDGET_OPTIONS,
+  SERVICE_OPTIONS,
+  SITE_EMAIL,
+} from "../lib/content";
 
 type Status = "idle" | "sending" | "success" | "error";
 
@@ -157,7 +161,14 @@ export default function ContactForm() {
             business day.
           </p>
         )}
-        {status === "error" && <p className="g-error">{error}</p>}
+        {status === "error" && (
+          <p className="g-error">
+            {error}
+            <br />
+            You can also email{" "}
+            <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a> directly.
+          </p>
+        )}
       </div>
     </form>
   );

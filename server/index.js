@@ -12,7 +12,12 @@ import { v2 as cloudinary } from "cloudinary";
 import { fileURLToPath } from "url";
 import fs from "fs";
 import { createClient } from "@supabase/supabase-js";
-import { sendContactEmail, validateContact } from "./contact.js";
+import {
+  checkContactRateLimit,
+  getClientIp,
+  sendContactEmail,
+  validateContact,
+} from "./contact.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -243,11 +248,19 @@ app.delete("/api/projects/:id", authenticate, async (req, res) => {
 
 // Contact form → Resend
 app.post("/api/contact", async (req, res) => {
+  const rate = checkContactRateLimit(getClientIp(req));
+  if (!rate.allowed) {
+    res.setHeader("Retry-After", String(rate.retryAfter));
+    return res.status(429).json({
+      error: "Too many enquiries. Please wait a few minutes before trying again.",
+    });
+  }
+
   const error = validateContact(req.body || {});
   if (error) return res.status(400).json({ error });
   try {
     await sendContactEmail(req.body);
-    res.json({ ok: true });
+    res.json({ ok: true, message: "Thank you. Your message has been sent." });
   } catch (err) {
     console.error("Contact form error:", err.message);
     res.status(503).json({ error: err.message });

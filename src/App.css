@@ -2905,6 +2905,11 @@ body {
   color: var(--danger-text);
 }
 
+.g-error a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .g-contact-aside {
   display: grid;
   gap: 10px;
