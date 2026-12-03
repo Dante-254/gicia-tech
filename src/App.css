@@ -1665,9 +1665,43 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(145deg, var(--accent-solid), var(--accent-solid-hover));
-  box-shadow: var(--shadow-accent);
+  background: transparent;
+  box-shadow: none;
   font-size: 1.15rem;
+}
+
+.brand-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-lockup {
+  display: block;
+  width: auto;
+  height: 60px;
+}
+
+.brand-mark-dark,
+.brand-lockup-dark {
+  display: none;
+}
+
+[data-theme="dark"] .brand-mark-light,
+[data-theme="dark"] .brand-lockup-light {
+  display: none;
+}
+
+[data-theme="dark"] .brand-mark-dark,
+[data-theme="dark"] .brand-lockup-dark {
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .brand-lockup {
+    height: 52px;
+  }
 }
 
 .g-site-header .nav-menu {

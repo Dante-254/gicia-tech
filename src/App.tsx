@@ -97,7 +97,7 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", darkMode ? "#060606" : "#f8fafc");
+      ?.setAttribute("content", darkMode ? "#0E0E10" : "#f8fafc");
   }, [darkMode]);
 
   useEffect(() => {
@@ -129,7 +129,20 @@ export default function App() {
             onClick={() => setMenuOpen(false)}
           >
             <span className="logo-mark" aria-hidden="true">
-              G
+              <img
+                className="brand-mark brand-mark-light"
+                src="/brand/gicia-mark-on-light.svg"
+                alt=""
+                width="40"
+                height="40"
+              />
+              <img
+                className="brand-mark brand-mark-dark"
+                src="/brand/gicia-mark-on-dark.svg"
+                alt=""
+                width="40"
+                height="40"
+              />
             </span>
             <span>
               <span className="logo-text">Gicia</span>
@@ -245,13 +258,20 @@ export default function App() {
               className="logo-section"
               aria-label="Gicia Technologies home"
             >
-              <span className="logo-mark" aria-hidden="true">
-                G
-              </span>
-              <span>
-                <span className="logo-text">Gicia</span>
-                <span className="logo-sub">Technologies</span>
-              </span>
+              <img
+                className="brand-lockup brand-lockup-light"
+                src="/brand/gicia-logo-on-light.svg"
+                alt=""
+                width="223"
+                height="72"
+              />
+              <img
+                className="brand-lockup brand-lockup-dark"
+                src="/brand/gicia-logo-on-dark.svg"
+                alt=""
+                width="223"
+                height="72"
+              />
             </Link>
             <p>
               Software, cloud and mobile development built in Nairobi for

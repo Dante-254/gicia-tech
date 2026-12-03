@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Gicia Technologies">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff8a33"/>
-      <stop offset="1" stop-color="#f25f00"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <path d="M46 26.5c-2.2-4.6-6.8-7.5-12.1-7.5-7.7 0-14 6.3-14 14s6.3 14 14 14c6.2 0 11.4-4 13.2-9.6H31.6v-5.2H54v2.8C54 46.9 44.9 56 33.9 56 20.4 56 9.5 45.1 9.5 31.6S20.4 7.2 33.9 7.2c8.1 0 15.2 4.1 19.2 10.4L46 26.5Z" fill="#fff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Gicia"><title>Gicia</title><rect width="64" height="64" rx="14" fill="#0E0E10"/><path d="M14 36A18 18 0 0 1 50 36Z" fill="#FF7A1A"/><rect x="10" y="42" width="44" height="6" rx="3" fill="#F5F5F7"/><rect x="18" y="51" width="28" height="6" rx="3" fill="#F5F5F7"/></svg>
