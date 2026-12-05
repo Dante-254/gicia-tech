@@ -1110,6 +1110,19 @@ body {
     }
 }
 
+.modal-box-admin {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - 32px);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.modal-box-admin::-webkit-scrollbar {
+    display: none;
+}
+
 .modal-close-btn {
     position: absolute;
     top: 12px;

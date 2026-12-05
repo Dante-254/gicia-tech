@@ -513,8 +513,8 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
       {selectedProject && (
         <div className="modal-backdrop" onClick={closeModal}>
           <div
-            className="modal-box"
-            style={{ padding: 0, overflow: "hidden", position: "relative" }}
+            className="modal-box modal-box-admin"
+            style={{ padding: 0, position: "relative" }}
             onClick={(event) => event.stopPropagation()}
           >
             <button
