@@ -106,25 +106,50 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
     }));
   };
 
-  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const uploadImage = async (
+    event: ChangeEvent<HTMLInputElement>,
+    applyUrl: (url: string) => void,
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const body = new FormData();
-    body.append("image", file);
-    fetch(apiUrl("/api/upload"), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
-      },
-      body,
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.url) {
-          setForm((current) => ({ ...current, image: data.url as string }));
-        }
-      })
-      .catch(() => setManagerError("Image upload failed. Please try again."));
+    setManagerError("");
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      const res = await fetch(apiUrl("/api/upload"), {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("gicia_token")}`,
+        },
+        body,
+      });
+      if (!res.ok) {
+        throw new Error(
+          await getAdminErrorMessage(res, "Image upload failed. Please try again."),
+        );
+      }
+      const data = (await res.json()) as { url?: string };
+      if (!data.url) throw new Error("Image upload failed. Please try again.");
+      applyUrl(data.url);
+    } catch (err) {
+      setManagerError(
+        err instanceof Error
+          ? err.message
+          : "Image upload failed. Please try again.",
+      );
+    }
+  };
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    void uploadImage(event, (url) =>
+      setForm((current) => ({ ...current, image: url })),
+    );
+  };
+
+  const handleEditImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    void uploadImage(event, (url) =>
+      setEditForm((current) => ({ ...current, image: url })),
+    );
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -620,6 +645,49 @@ export default function Projects({ isAdmin = false }: { isAdmin?: boolean }) {
                   Edit Project
                 </h2>
                 <form onSubmit={handleUpdate}>
+                  <div className="form-group">
+                    <label className="form-label">Project Image</label>
+                    {editForm.image ? (
+                      <div className="upload-preview">
+                        <img
+                          src={resolveImage(editForm.image)}
+                          alt="Project preview"
+                        />
+                        <button
+                          type="button"
+                          className="upload-preview-remove"
+                          onClick={() =>
+                            setEditForm((current) => ({
+                              ...current,
+                              image: "",
+                            }))
+                          }
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="upload-zone" htmlFor="edit-img-upload">
+                        <Upload
+                          size={32}
+                          className="upload-zone-icon"
+                          strokeWidth={1.5}
+                        />
+                        <p className="upload-zone-text">
+                          Click to upload an image
+                        </p>
+                        <p className="upload-zone-hint">PNG, JPG up to 5MB</p>
+                        <input
+                          id="edit-img-upload"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleEditImageChange}
+                          style={{ display: "none" }}
+                        />
+                      </label>
+                    )}
+                  </div>
+
                   <div className="form-group">
                     <label className="form-label">Title</label>
                     <input
