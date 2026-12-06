@@ -2287,6 +2287,18 @@ body {
   font-weight: 800;
 }
 
+.g-project-status.is-available {
+  background: var(--success-bg);
+  border-color: transparent;
+  color: var(--success-text);
+}
+
+.g-project-status.is-sold {
+  background: var(--danger-bg);
+  border-color: transparent;
+  color: var(--danger-text);
+}
+
 .g-project-status {
   position: absolute;
   top: 12px;
@@ -2770,6 +2782,10 @@ body {
   justify-content: space-between;
   gap: 28px;
   margin-bottom: 32px;
+}
+
+.g-case-head > div > .badge {
+  margin-top: 18px;
 }
 
 .g-case-head .g-tags {

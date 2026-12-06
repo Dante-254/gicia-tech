@@ -22,6 +22,13 @@ export default function ProjectCard({ project }: { project: EnrichedProject }) {
             {project.title.charAt(0).toUpperCase()}
           </span>
         )}
+        <span
+          className={`g-project-status ${
+            project.status === "Available" ? "is-available" : "is-sold"
+          }`}
+        >
+          {project.status}
+        </span>
       </Link>
       <div className="g-project-body">
         <div className="g-tags">

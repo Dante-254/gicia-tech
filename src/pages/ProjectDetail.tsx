@@ -68,6 +68,15 @@ export default function ProjectDetail() {
             <p className="g-kicker">Case study</p>
             <h1>{project.title}</h1>
             <p className="g-page-lead">{project.description}</p>
+            <span
+              className={`badge ${
+                project.status === "Available"
+                  ? "badge-available"
+                  : "badge-sold"
+              }`}
+            >
+              {project.status}
+            </span>
             <div className="g-tags">
               {project.tags.map((tag) => (
                 <span className="g-tag" key={tag}>
