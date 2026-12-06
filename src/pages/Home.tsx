@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -31,10 +31,69 @@ import {
 } from "../lib/content";
 
 const Aurora = lazy(() => import("../components/Aurora"));
+const ShapeWaves = lazy(() => import("../components/ShapeWaves"));
+
+type WavePalette = {
+  backgroundColor: string;
+  color: string;
+  hoverColor: string;
+};
+
+const WAVE_PALETTES: Record<"light" | "dark", WavePalette> = {
+  light: {
+    backgroundColor: "#f8fafc",
+    color: "#a34508",
+    hoverColor: "#f97316",
+  },
+  dark: {
+    backgroundColor: "#060606",
+    color: "#ff9d4d",
+    hoverColor: "#ffb26b",
+  },
+};
+
+function readWavePalette(): WavePalette {
+  if (typeof document === "undefined") return WAVE_PALETTES.dark;
+
+  const root = document.documentElement;
+  const theme = root.getAttribute("data-theme");
+  const storedTheme = localStorage.getItem("gicia_darkmode");
+  const isDark = theme ? theme === "dark" : storedTheme !== "false";
+  const fallback = isDark ? WAVE_PALETTES.dark : WAVE_PALETTES.light;
+
+  if (!theme) return fallback;
+
+  const styles = window.getComputedStyle(root);
+  const read = (token: string, value: string) =>
+    styles.getPropertyValue(token).trim() || value;
+
+  return {
+    backgroundColor: read("--bg", fallback.backgroundColor),
+    color: read("--accent", fallback.color),
+    hoverColor: read("--accent-light", fallback.hoverColor),
+  };
+}
 
 export default function Home() {
   const reduced = usePrefersReducedMotion();
   const { projects, loading, error } = useProjects();
+  const [wavePalette, setWavePalette] = useState(readWavePalette);
+  const [shapeWavesFailed, setShapeWavesFailed] = useState(false);
+
+  useEffect(() => {
+    const syncPalette = () => setWavePalette(readWavePalette());
+    syncPalette();
+    const observer = new MutationObserver(syncPalette);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const handleShapeWavesError = useCallback(() => {
+    setShapeWavesFailed(true);
+  }, []);
 
   usePageMeta({
     title: "Gicia Technologies | Software, Cloud & Mobile Development in Nairobi",
@@ -49,15 +108,48 @@ export default function Home() {
     <>
       <section className="g-hero">
         <div className="g-hero-bg" aria-hidden="true">
-          {!reduced && (
+          {shapeWavesFailed ? (
+            !reduced && (
+              <Suspense fallback={null}>
+                <Aurora
+                  colorStops={["var(--aurora-1)", "var(--aurora-2)", "var(--aurora-3)"]}
+                  amplitude={0.9}
+                  blend={0.55}
+                  speed={0.45}
+                  height={1.1}
+                  opacity={0.55}
+                />
+              </Suspense>
+            )
+          ) : (
             <Suspense fallback={null}>
-              <Aurora
-                colorStops={["var(--aurora-1)", "var(--aurora-2)", "var(--aurora-3)"]}
-                amplitude={0.9}
-                blend={0.55}
-                speed={0.45}
-                height={1.1}
-                opacity={0.55}
+              <ShapeWaves
+                text={"</>"}
+                fontFamily='Inter, system-ui, sans-serif'
+                fontWeight={650}
+                textSize={0.54}
+                shapes="mixed"
+                cellSize={12}
+                dotSize={0.55}
+                color={wavePalette.color}
+                hoverColor={wavePalette.hoverColor}
+                backgroundColor={wavePalette.backgroundColor}
+                speed={0.55}
+                scale={1.2}
+                contrast={1.05}
+                brightness={0.32}
+                flow={0.05}
+                direction={12}
+                fade={0.4}
+                interactive={!reduced}
+                splashRadius={44}
+                splashStrength={0.32}
+                glow={0.4}
+                intro={!reduced}
+                introDuration={1.8}
+                paused={reduced}
+                onError={handleShapeWavesError}
+                className="g-hero-waves"
               />
             </Suspense>
           )}

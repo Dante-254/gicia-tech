@@ -1890,6 +1890,14 @@ body {
   height: 100%;
 }
 
+.g-hero .g-hero-waves {
+  opacity: 0.78;
+}
+
+[data-theme="light"] .g-hero .g-hero-waves {
+  opacity: 0.62;
+}
+
 .g-hero-inner {
   position: relative;
   width: min(100% - 48px, var(--g-max));
